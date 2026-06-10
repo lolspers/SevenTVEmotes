@@ -6,7 +6,7 @@
 
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { IconComponent } from "@utils/types";
-import { Clickable, ComponentDispatch, TextInput, Tooltip, useState, useEffect, ScrollerThin } from "@webpack/common";
+import { Clickable, ComponentDispatch, TextInput, Tooltip, useState, useEffect, ScrollerThin, ExpressionPickerStore } from "@webpack/common";
 import { ExpressionPickerPanelComponent } from "./ExpressionPickerTabs";
 import { classNameFactory } from "@utils/css";
 import { Divider } from "@components/Divider";
@@ -291,6 +291,7 @@ function EmoteSection(props: EmoteSectionProps): JSX.Element {
         >
             <Clickable
                 className={cl("picker-section-expandable")}
+                tabIndex="-1"
                 onClick={() => {
                     setExpanded((c: boolean) => {
                         c = !c;
@@ -423,4 +424,8 @@ function insertEmoteIntoChatInput(e) {
     let url = targetEl.attributes["stv-emote-send-url"].value;
 
     insertTextIntoChatInputBox(url + " ");
+
+    if (!e.shiftKey) {
+        ExpressionPickerStore.closeExpressionPicker();
+    }
 }
