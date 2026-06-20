@@ -75,6 +75,8 @@
 
 /* picker sidebar */
 .vc-stv-picker-sidebar-sets {
+    display: flex;
+    flex-flow: column;
     height: calc(100% - var(--custom-emoji-picker-constants-unicode-category-shortcut-height));
     padding-top: 8px;
     box-sizing: border-box;
@@ -136,6 +138,11 @@
     margin-top: 0px;
 }
 
+.vc-stv-picker-emote-sections-wrapper {
+    display: flex;
+    flex-flow: column;
+}
+
 .vc-stv-picker-section-wrapper {
     color: var(--text-default);
     padding-top: 8px;
@@ -151,7 +158,6 @@
     display: flex;
     font-size: 14px;
     font-weight: 600;
-    margin-bottom: 8px;
 }
 
 .vc-stv-picker-section-expandable:hover {

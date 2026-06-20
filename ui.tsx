@@ -26,6 +26,7 @@ const cl = classNameFactory("vc-stv-");
 
 const stvIdPattern = new RegExp(/^(?=(?:.{24}|.{26})$)[0-9a-hjkmnp-tv-zA-HJKMNP-TV-Z]*$/i);
 
+let globalSetId: string | undefined;
 let emoteSets: Record<string, ParsedEmoteSet> = {};
 
 
@@ -173,8 +174,14 @@ export const SevenTVExpressionPicker: ExpressionPickerPanelComponent = () => {
             let warnings: string[] = [];
             let sets: ParsedEmoteSet[] = [];
 
-            if (isObjectEmpty(emoteSets)) {
+            if (!settings.store.globalEmoteSet && globalSetId) {
+                delete emoteSets[globalSetId];
+                globalSetId = undefined;
+            }
+
+            if (settings.store.globalEmoteSet && !globalSetId) {
                 let globalSetData = await stv.getGlobals();
+                globalSetId = globalSetData?.id;
                 globalSetData
                     ? sets.push(globalSetData)
                     : warnings.push("Failed to load global emote set");
@@ -291,7 +298,9 @@ export const SevenTVExpressionPicker: ExpressionPickerPanelComponent = () => {
 
 function SevenTVSetIcon(setId: string, setName: string, avatarUrl: { static: string, animated: string; }): JSX.Element {
     return (
-        <div className={cl("picker-set-icon-wrapper")}>
+        <div className={cl("picker-set-icon-wrapper")}
+            style={setId === globalSetId ? { order: "-1" } : {}}
+        >
             <div className={cl("picker-set-icon")}>
                 <Tooltip text={setName} position="right">
                     {({ onMouseEnter, onMouseLeave }) => (
@@ -300,6 +309,7 @@ function SevenTVSetIcon(setId: string, setName: string, avatarUrl: { static: str
                             onMouseLeave={onMouseLeave}
                             className={cl("picker-set-img-wrapper", "clickable-button")}
                             onClick={(e) => {
+                                window.location.hash = "";
                                 window.location.hash = "#" + cl(`emote-section-${e.currentTarget.attributes["stv-set-id"].value}`);
                             }}
                             stv-set-id={setId}
@@ -339,6 +349,7 @@ function EmoteSection(props: EmoteSectionProps): JSX.Element {
         <div
             className={cl("picker-section-wrapper")}
             id={cl(`emote-section-${setData.id}`)}
+            style={setData.id == globalSetId ? { order: "-1" } : {}}
         >
             <Clickable
                 className={cl("picker-section-expandable")}

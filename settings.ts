@@ -10,6 +10,11 @@ import { OptionType } from "@utils/types";
 
 
 export const settings = definePluginSettings({
+    globalEmoteSet: {
+        type: OptionType.BOOLEAN,
+        description: "Load the global emote set by default.",
+        default: true,
+    },
     emoteSetIds: {
         type: OptionType.STRING,
         description: "Comma separated list of 7TV emote set IDs to display."
