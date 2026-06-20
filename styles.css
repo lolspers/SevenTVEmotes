@@ -9,6 +9,24 @@
 }
 
 
+.vc-stv-icon,
+.vc-stv-clickable-icon {
+    color: var(--interactive-text-default);
+}
+
+.vc-stv-clickable-icon:hover {
+    cursor: pointer;
+    color: var(--interactive-text-hover);
+}
+
+
+.vc-stv-warning-card {
+    display: flex;
+    justify-content: space-between;
+}
+
+
+
 .vc-stv-picker {
     display: flex;
     flex-flow: column;
@@ -109,15 +127,6 @@
     height: var(--custom-emoji-picker-constants-unicode-category-shortcut-height);
     border-top: 1px solid var(--border-normal);
     box-sizing: border-box;
-}
-
-.vc-stv-picker-global-button {
-    color: var(--interactive-text-default);
-}
-
-.vc-stv-picker-global-button:hover {
-    cursor: pointer;
-    color: var(--interactive-text-hover);
 }
 
 

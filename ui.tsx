@@ -13,12 +13,14 @@ import { Divider } from "@components/Divider";
 import { stv } from "./api";
 import { ParsedEmote, ParsedEmoteSet } from "./interfaces/data";
 import { JSX } from "react";
-import { DownArrow, RightArrow } from "@components/Icons";
+import { DownArrow, PlusIcon, RightArrow } from "@components/Icons";
 import { DataStore } from "@api/index";
 import { isObjectEmpty } from "@utils/misc";
 import { settings } from "./settings";
 import { insertTextIntoChatInputBox } from "@utils/discord";
 import { logger } from "./logger";
+import { Card } from "@components/Card";
+import { Paragraph } from "@components/Paragraph";
 
 const cl = classNameFactory("vc-stv-");
 
@@ -114,6 +116,32 @@ export const GlobalIcon: IconComponent = ({ height, width, className }) => {
 
 
 
+export const WarningCard: JSX.Element = ({ warning, dismissable = true }) => {
+    const [dismissed, setDismissed] = useState(null);
+
+    return (
+        <div className={cl("picker-section-wrapper")}
+            style={dismissed ? { display: "none" } : {}}
+        >
+            <Card variant="warning"
+                className={cl("warning-card")}
+                defaultPadding
+            >
+                <Paragraph>{warning}</Paragraph>
+                <div className={cl("clickable-icon")}
+                    onClick={() => { dismissable && setDismissed(!dismissed); }}
+                >
+                    <PlusIcon height="16"
+                        width="16"
+                        style={{ transform: "rotate(45deg)" }}
+                    />
+                </div>
+            </Card>
+        </div>
+    );
+};
+
+
 export const SevenTVExpressionPicker: ExpressionPickerPanelComponent = () => {
     const [emoteSetsData, setEmoteSetsData] = useState(null);
     const [emoteDisplayData, setEmoteDisplayData] = useState(null);
@@ -142,44 +170,67 @@ export const SevenTVExpressionPicker: ExpressionPickerPanelComponent = () => {
 
     useEffect(() => {
         async function getEmoteSets() {
+            let warnings: string[] = [];
             let sets: ParsedEmoteSet[] = [];
 
             if (isObjectEmpty(emoteSets)) {
                 let globalSetData = await stv.getGlobals();
-                globalSetData && sets.push(globalSetData);
+                globalSetData
+                    ? sets.push(globalSetData)
+                    : warnings.push("Failed to load global emote set");
             }
 
             let setIds: string[] = (settings.store.emoteSetIds ?? "").replaceAll(" ", "").split(",");
-            setIds = setIds.filter(setId => {
-                if (!stvIdPattern.test(setId)) {
-                    logger.warn(`Invalid set id found: ${setId}`);
-                    return false;
-                }
-                return !emoteSets[setId];
+            let validSetIds: string[] = [], invalidSetIds: string[] = [];
+
+            setIds.forEach((setId) => {
+                if (emoteSets[setId]) { return; }
+
+                (stvIdPattern.test(setId) ? validSetIds : invalidSetIds).push(setId);
             });
 
-            if (setIds.length) {
-                let setsData = await stv.getEmoteSets(setIds) ?? [];
-                sets = sets.concat(setsData);
+            if (validSetIds.length) {
+                let setsData = await stv.getEmoteSets(validSetIds);
+                if (setsData) {
+                    sets = sets.concat(setsData);
+                } else {
+                    warnings.push(`Failed to load ${validSetIds.length} emote set(s)`);
+                };
             }
 
-            sets.length && setEmoteSetsData(sets);
+            if (invalidSetIds.length) {
+                warnings.push(`${invalidSetIds.length} invalid set id(s): ${invalidSetIds.join(", ")}`);
+            }
+
+            if (sets.length || warnings.length) {
+                setEmoteSetsData({
+                    sets: sets,
+                    warnings: warnings
+                });
+            };
         }
 
         getEmoteSets();
     }, []);
 
 
+    let setIcons: JSX.Element[] = [];
+    let emoteSections: JSX.Element[] = [];
+
+
     if (emoteSetsData) {
-        for (let i = 0; i < emoteSetsData.length; i++) {
-            let emoteSet = emoteSetsData[i];
+        emoteSetsData.warnings.length && emoteSetsData.warnings.forEach((warning) => {
+            emoteSections.push(
+                <WarningCard warning={warning} />
+            );
+        });
+
+        for (let i = 0; i < emoteSetsData.sets.length; i++) {
+            let emoteSet = emoteSetsData.sets[i];
             emoteSets[emoteSet.id] = emoteSet;
         }
     }
 
-
-    let setIcons: JSX.Element[] = [];
-    let emoteSections: JSX.Element[] = [];
 
     for (let emoteSet of Object.values(emoteSets)) {
         setIcons.push(SevenTVSetIcon(emoteSet.id, emoteSet.name, emoteSet.avatarUrl));
@@ -212,7 +263,7 @@ export const SevenTVExpressionPicker: ExpressionPickerPanelComponent = () => {
                                 <Clickable
                                     onMouseEnter={onMouseEnter}
                                     onMouseLeave={onMouseLeave}
-                                    className={cl("picker-global-button")}
+                                    className={cl("clickable-icon")}
                                 >
                                     <GlobalIcon className={cl("picker-global-button-icon")}></GlobalIcon>
                                 </Clickable>
