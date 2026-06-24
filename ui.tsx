@@ -6,7 +6,7 @@
 
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { IconComponent } from "@utils/types";
-import { Clickable, ComponentDispatch, TextInput, Tooltip, useState, useEffect, ScrollerThin, ExpressionPickerStore } from "@webpack/common";
+import { Clickable, ComponentDispatch, TextInput, Tooltip, useState, useEffect, ScrollerThin, ExpressionPickerStore, ChannelStore, DraftType, SelectedChannelStore } from "@webpack/common";
 import { ExpressionPickerPanelComponent } from "./ExpressionPickerTabs";
 import { classNameFactory } from "@utils/css";
 import { Divider } from "@components/Divider";
@@ -484,10 +484,27 @@ function insertEmoteIntoChatInput(e) {
     }
 
     let url = targetEl.attributes["stv-emote-send-url"].value;
+    let emoteName = targetEl.attributes["stv-emote-name"].value ?? "emote";
 
-    insertTextIntoChatInputBox(url + " ");
+    settings.store.sendAttachments
+        ? uploadEmote(url, emoteName)
+        : insertTextIntoChatInputBox(url + " ");
 
     if (!e.shiftKey) {
         ExpressionPickerStore.closeExpressionPicker();
     }
+}
+
+
+async function uploadEmote(url: string, name: string = "emote") {
+    let channelId = SelectedChannelStore.getChannelId();
+    let channel = ChannelStore.getChannel(channelId);
+
+    let filename = url.split("/").pop();
+    filename = filename ? [name, filename].join("_") : name;
+
+    fetch(url)
+        .then(r => r.blob())
+        .then(image => new File([image], filename, { type: image.type }))
+        .then(file => Vencord.Webpack.Common.UploadHandler.promptToUpload([file], channel, DraftType.ChannelMessage));
 }

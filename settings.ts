@@ -21,7 +21,7 @@ export const settings = definePluginSettings({
     },
     animatedPickerEmotes: {
         type: OptionType.BOOLEAN,
-        description: "Animate emotes in the emote picker. Can reduce CPU and GPU usage.",
+        description: "Animate emotes in the emote picker. Possibly reduce CPU and GPU usage.",
         default: true,
     },
     animatedInspectorEmotes: {
@@ -33,6 +33,11 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Send animated emotes.",
         default: true,
+    },
+    sendAttachments: {
+        type: OptionType.BOOLEAN,
+        description: "Upload emotes as attachments instead of sending them as links.",
+        defualt: false,
     },
     loadEmoteScale: {
         type: OptionType.SLIDER,
@@ -63,7 +68,7 @@ export const settings = definePluginSettings({
     },
     animatedImageFormat: {
         type: OptionType.SELECT,
-        description: "Image format used for static emotes and avatars.",
+        description: "Image format used for animated emotes and avatars.",
         options: [
             { label: "WebP", value: "webp", default: true, },
             { label: "AVIF", value: "avif", },
